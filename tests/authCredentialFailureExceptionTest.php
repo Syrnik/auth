@@ -107,6 +107,9 @@ class authCredentialFailureExceptionTest extends TestCase
      */
     public function testPhoneMethodUnknownNumberIsNotACredentialFailure(): void
     {
+        // The plain refusal exists in convenience mode only; privacy mode
+        // answers an unknown number with a decoy step (AUTH-61).
+        $this->overrideAuthConfig(['throttle_enabled' => false, 'privacy_mode' => 'convenient']);
         $method = new authPhoneMethod();
 
         try {

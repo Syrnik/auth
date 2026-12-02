@@ -26,6 +26,8 @@ class authEmailMethod extends authBuiltinMethod implements authMethod
 
         $contact = $this->findByEmail($email);
         if (!$contact) {
+            // As long as a wrong password takes (AUTH-61).
+            self::spendPasswordCheck($password);
             throw new authCredentialFailureException('Пользователь не найден или неверный пароль.');
         }
 

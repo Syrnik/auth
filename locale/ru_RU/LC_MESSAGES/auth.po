@@ -443,3 +443,21 @@ msgstr "Слишком длинный ID плагина: привязки акк
 
 msgid "ID is too long for this plugin: at most %d characters."
 msgstr "ID слишком длинный для этого плагина: не более %d символов."
+
+msgid "Account existence"
+msgstr "Существование аккаунта"
+
+msgid "Privacy: never tell whether an account exists for an email or phone"
+msgstr "Секретность: никогда не сообщать, есть ли аккаунт с таким email или телефоном"
+
+msgid "Signing up with a registered email shows the same \"check your email\" screen, and the owner of the address gets a notice instead. Signing in with an unknown phone shows the code step, but no SMS is sent. Changing the login in the profile to someone else's value is refused only after it is confirmed."
+msgstr "Регистрация на уже зарегистрированный email показывает тот же экран «проверьте почту», а владельцу адреса приходит уведомление. Вход по неизвестному телефону показывает шаг ввода кода, но СМС не отправляется. Смена логина в профиле на чужое значение отклоняется только после его подтверждения."
+
+msgid "Convenience: say plainly that an email or phone is already registered or not found"
+msgstr "Удобство: прямо сообщать, что email или телефон уже зарегистрирован или не найден"
+
+msgid "Password recovery and resending the confirmation email never tell either way, whatever is chosen here."
+msgstr "Восстановление пароля и повторная отправка письма подтверждения не сообщают этого ни при какой настройке."
+
+msgid "Registration still reports a registered email while \"Require email confirmation\" on the Registration screen is off: without it a sign-up signs in at once, which a registered address cannot."
+msgstr "Регистрация всё равно сообщает о занятом email, пока на экране «Регистрация» выключено «Требовать подтверждение email»: без него регистрация сразу выполняет вход, а с занятым адресом это невозможно."

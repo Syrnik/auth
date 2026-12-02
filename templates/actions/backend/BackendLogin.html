@@ -201,6 +201,38 @@
                         {/if}
                     </div>
                 </div>
+                {* AUTH-61, docs/adr/008-account-enumeration.md *}
+                {$privacy_convenient = ($config.privacy_mode|default:'private') == 'convenient'}
+                <div class="field">
+                    <div class="name">[`Account existence`]</div>
+                    <div class="value">
+                        <label class="custom-mb-8" style="display:block;">
+                            <span class="wa-radio">
+                                <input type="radio" name="privacy_mode" value="private" {if !$privacy_convenient}checked{/if}>
+                                <span></span>
+                            </span>
+                            [`Privacy: never tell whether an account exists for an email or phone`]
+                        </label>
+                        <p class="hint custom-mb-12 custom-ml-24">
+                            [`Signing up with a registered email shows the same "check your email" screen, and the owner of the address gets a notice instead. Signing in with an unknown phone shows the code step, but no SMS is sent. Changing the login in the profile to someone else's value is refused only after it is confirmed.`]
+                        </p>
+                        <label class="custom-mb-8" style="display:block;">
+                            <span class="wa-radio">
+                                <input type="radio" name="privacy_mode" value="convenient" {if $privacy_convenient}checked{/if}>
+                                <span></span>
+                            </span>
+                            [`Convenience: say plainly that an email or phone is already registered or not found`]
+                        </label>
+                        <p class="hint custom-mt-4">
+                            [`Password recovery and resending the confirmation email never tell either way, whatever is chosen here.`]
+                        </p>
+                        {if !$privacy_convenient && !$config.signup_confirm}
+                            <p class="hint text-orange custom-mt-4">
+                                [`Registration still reports a registered email while "Require email confirmation" on the Registration screen is off: without it a sign-up signs in at once, which a registered address cannot.`]
+                            </p>
+                        {/if}
+                    </div>
+                </div>
             </div>
         </form>
 

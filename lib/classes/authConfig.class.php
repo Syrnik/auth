@@ -166,6 +166,17 @@ class authConfig
         return (bool)self::get('login_require_confirmed', false, $domain);
     }
 
+    /**
+     * Whether answers must not tell whether an account exists for a typed
+     * email or phone (AUTH-61, docs/adr/008-account-enumeration.md). Anything
+     * but an explicit 'convenient' is the private mode: a typo in the config
+     * must not quietly turn the protection off.
+     */
+    public static function isPrivacyMode(?string $domain = null): bool
+    {
+        return self::get('privacy_mode', 'private', $domain) !== 'convenient';
+    }
+
     // -------------------------------------------------------------------------
 
     /**

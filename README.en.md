@@ -42,6 +42,7 @@ Parameters editable in the backend:
 | `login_methods` | `[]` | Active login methods (order = display order). Empty → the site has no authentication |
 | `signup_enabled` | `false` | Allow registration |
 | `signup_confirm` | `true` | Require email confirmation on signup |
+| `privacy_mode` | `'private'` | Whether answers may tell that an account exists for a typed email or phone (AUTH-61, `docs/adr/008-account-enumeration.md`). `private`: signing up with a taken email answers like a successful signup (the owner gets a notice; only with `signup_confirm`), signing in with an unknown phone shows the code step without an SMS, changing the profile login to someone else's value is refused once proven. `convenient`: plain "already registered" / "not found" messages. Password recovery and resending the confirmation never tell either way |
 | `recovery_enabled` | `true` | Allow password recovery |
 | `recovery_channels` | `['email']` | Recovery providers, in the order they are tried (AUTH-48, `docs/adr/004-recovery-channels.md`). Same id format as `login_methods`: `email`/`phone` (built-in), `myplugin_plugin` (an `authRecoveryProvider` plugin). Recovery is only reachable when the list is non-empty **and** at least one `login_methods` entry uses a password |
 | `rememberme` | `false` | Show "Remember me" checkbox |

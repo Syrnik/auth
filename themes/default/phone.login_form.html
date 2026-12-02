@@ -9,6 +9,11 @@
         <label>{_wp('Phone')|escape}</label>
         <input type="tel" name="phone" value="{$step_vars.phone|default:''|escape}" autocomplete="tel" readonly>
     </div>
+    {if !empty($privacy_mode)}
+        {* AUTH-61: true for a registered number and for one that is not —
+           the step looks the same for both, no SMS goes to the latter. *}
+        <p class="auth-hint">{_wp('If this number is registered, we sent a code to it.')|escape}</p>
+    {/if}
     <div class="auth-field">
         <label>{_wp('Code from the message')|escape}</label>
         <input type="text" name="otp_code" inputmode="numeric" autocomplete="one-time-code"{if empty($no_autofocus)} autofocus{/if}>

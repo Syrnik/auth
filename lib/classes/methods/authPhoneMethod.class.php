@@ -95,14 +95,24 @@ class authPhoneMethod extends authBuiltinMethod implements authMethod, authStepp
         authThrottle::hit('otp_send', $keys);
 
         $contact = $this->findByPhone($phone);
-        if (!$contact) {
+        $privacy = authConfig::isPrivacyMode();
+        if (!$contact && !$privacy) {
             throw new authGuardException('Пользователь с таким номером не найден.');
         }
+
+        // Privacy mode, unknown number (AUTH-61, docs/adr/008-account-
+        // enumeration.md): a decoy, the same one authPhoneRecoveryProvider
+        // issues — the same state, the same real bcrypt hash of a real code
+        // (so the step costs the same CPU), the same answer; only no SMS
+        // goes out. contact_id 0 is what verifyOtp() refuses to sign in as,
+        // whatever code is typed. The otp_send throttle above already
+        // counted this number exactly like a real one.
+        $contact_id = $contact ? (int)$contact['id'] : 0;
 
         $now  = time();
         $code = (string)random_int(100000, 999999);
         wa()->getStorage()->set(self::OTP_SESSION_KEY, [
-            'contact_id' => (int)$contact['id'],
+            'contact_id' => $contact_id,
             'phone'      => $phone,
             // Never keep the plain code in the session store.
             'hash'       => password_hash($code, PASSWORD_DEFAULT),
@@ -110,11 +120,15 @@ class authPhoneMethod extends authBuiltinMethod implements authMethod, authStepp
             'attempts'   => 0,
         ]);
 
-        $this->sendSms($phone, $code);
+        if ($contact_id > 0) {
+            $this->sendSms($phone, $code);
+        }
 
         // The number travels with every step: step 2 has to post it back,
         // authenticate() refuses without it and verifyOtp() matches it
-        // against the session state.
+        // against the session state. In privacy mode the step's own wording
+        // (phone.login_form.html, $privacy_mode) is what is true for a real
+        // number and a decoy alike: a code went out if it is registered.
         throw new authMethodStepException(['show_code_field' => true, 'phone' => $phone]);
     }
 
@@ -137,7 +151,12 @@ class authPhoneMethod extends authBuiltinMethod implements authMethod, authStepp
             throw new authGuardException('Слишком много неверных попыток. Запросите новый код.');
         }
 
-        if (!password_verify($code, (string)($stored['hash'] ?? ''))) {
+        // A decoy (contact_id 0, see sendOtp()) fails exactly like a wrong
+        // code — the same attempt spent, the same message — even if the code
+        // its never-sent hash was made of is guessed: it has no one to sign
+        // in as.
+        $contact_id = (int)($stored['contact_id'] ?? 0);
+        if ($contact_id <= 0 || !password_verify($code, (string)($stored['hash'] ?? ''))) {
             $stored['attempts'] = (int)($stored['attempts'] ?? 0) + 1;
             wa()->getStorage()->set(self::OTP_SESSION_KEY, $stored);
             $left = self::MAX_ATTEMPTS - $stored['attempts'];
@@ -164,9 +183,9 @@ class authPhoneMethod extends authBuiltinMethod implements authMethod, authStepp
         // one where the login value's own authentication mechanism is what
         // proves it — see authLoginConfirmGate for why the strict-login gate
         // must never run ahead of this stamp for this method specifically.
-        authContactStatus::confirmPhone((int)$stored['contact_id'], $phone);
+        authContactStatus::confirmPhone($contact_id, $phone);
 
-        return (int)$stored['contact_id'];
+        return $contact_id;
     }
 
     private function findByPhone(string $phone): ?array

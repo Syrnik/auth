@@ -189,11 +189,11 @@ msgstr "Восстановить"
 msgid "Back to sign-up"
 msgstr "Вернуться к регистрации"
 
-msgid "We sent a confirmation email to %s."
-msgstr "Мы отправили письмо с подтверждением на адрес %s."
+msgid "We sent an email to %s."
+msgstr "Мы отправили письмо на адрес %s."
 
-msgid "Open the link in the email to finish signing up."
-msgstr "Перейдите по ссылке в письме, чтобы завершить регистрацию."
+msgid "Open it and follow the instructions to continue."
+msgstr "Откройте его и следуйте инструкциям."
 
 msgid "First name"
 msgstr "Имя"
@@ -245,3 +245,6 @@ msgstr "Телефон"
 
 msgid "Send the code again"
 msgstr "Отправить код ещё раз"
+
+msgid "If this number is registered, we sent a code to it."
+msgstr "Если этот номер зарегистрирован, мы отправили на него код."

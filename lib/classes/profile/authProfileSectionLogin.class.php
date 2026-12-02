@@ -26,8 +26,9 @@
  * plain twins (authProfileSectionEmail/Phone, decision 1 of
  * docs/adr/005-value-confirmation.md) through authProfileConfirmableValueTrait;
  * what stays here is what only a login value needs: withholding the value
- * until it is proven, and refusing a change outright when the new value is
- * already someone else's login.
+ * until it is proven, and refusing a change when the new value is already
+ * someone else's login — outright in convenience mode, only once proven in
+ * privacy mode (AUTH-61, docs/adr/008-account-enumeration.md).
  */
 abstract class authProfileSectionLogin extends authProfileSectionMultiField implements authProfileSectionConfirmable
 {
@@ -141,7 +142,13 @@ abstract class authProfileSectionLogin extends authProfileSectionMultiField impl
             return null;
         }
 
-        if ($this->isTaken($value)) {
+        // Privacy mode (AUTH-61, docs/adr/008-account-enumeration.md): no
+        // refusal up front — it would tell anyone signed in whose email or
+        // phone is someone's login, and by its timing too, since it comes
+        // before any send. The proof goes out as for any value; a taken one
+        // is refused by applyConfirmedValue() once proven, which only the
+        // value's own owner can do.
+        if (!authConfig::isPrivacyMode() && $this->isTaken($value)) {
             // Refusing rather than answering with a URL: the save endpoint
             // treats a URL as "the flow took over" and would report success on
             // a change that cannot happen.

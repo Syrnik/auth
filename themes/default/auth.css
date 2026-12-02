@@ -45,6 +45,13 @@
     background: #f5f5f5;
 }
 
+/* phone.login_form.html: "if this number is registered, we sent a code" (AUTH-61) */
+.auth-hint {
+    margin: 0 0 12px;
+    color: #666;
+    font-size: 0.9em;
+}
+
 /* login.html with several form methods: the switcher and each method's fieldset */
 .auth-method-switch {
     display: flex;

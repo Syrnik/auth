@@ -6,8 +6,11 @@
     {else}
         <div class="auth-success">
             {capture assign="_email"}<strong>{$email|default:''|escape}</strong>{/capture}
-            <p>{sprintf(_wp('We sent a confirmation email to %s.'), $_email)}</p>
-            <p>{_wp('Open the link in the email to finish signing up.')|escape}</p>
+            {* True for a new account and, in privacy mode, for an address
+               that already had one and got a notice instead (AUTH-61): the
+               screen must not tell the two apart. *}
+            <p>{sprintf(_wp('We sent an email to %s.'), $_email)}</p>
+            <p>{_wp('Open it and follow the instructions to continue.')|escape}</p>
         </div>
     {/if}
 

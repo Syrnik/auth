@@ -461,6 +461,10 @@ class authHelper
             // Set only when authLoginConfirmGate blocked this attempt —
             // login.html shows the resend link next to $error only then.
             'resend_url'       => $resend_url,
+            // Whether answers must not tell an account exists (AUTH-61): the
+            // phone partial's code step then says a code went out *if* the
+            // number is registered, true for a decoy too.
+            'privacy_mode'     => authConfig::isPrivacyMode(),
         ];
     }
 

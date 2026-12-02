@@ -26,6 +26,8 @@ class authLoginMethod extends authBuiltinMethod implements authMethod
 
         $contact = $this->findByLogin($login);
         if (!$contact) {
+            // As long as a wrong password takes (AUTH-61).
+            self::spendPasswordCheck($password);
             throw new authCredentialFailureException('Пользователь не найден или неверный пароль.');
         }
 

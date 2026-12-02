@@ -425,3 +425,21 @@ msgstr ""
 
 msgid "This number is no longer on your profile."
 msgstr ""
+
+msgid "Account existence"
+msgstr ""
+
+msgid "Privacy: never tell whether an account exists for an email or phone"
+msgstr ""
+
+msgid "Signing up with a registered email shows the same \"check your email\" screen, and the owner of the address gets a notice instead. Signing in with an unknown phone shows the code step, but no SMS is sent. Changing the login in the profile to someone else's value is refused only after it is confirmed."
+msgstr ""
+
+msgid "Convenience: say plainly that an email or phone is already registered or not found"
+msgstr ""
+
+msgid "Password recovery and resending the confirmation email never tell either way, whatever is chosen here."
+msgstr ""
+
+msgid "Registration still reports a registered email while \"Require email confirmation\" on the Registration screen is off: without it a sign-up signs in at once, which a registered address cannot."
+msgstr ""

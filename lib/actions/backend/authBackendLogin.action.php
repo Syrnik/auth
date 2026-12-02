@@ -77,6 +77,7 @@ class authBackendLoginAction extends authBackendDomainSettingsAction
                 $dropped
             ),
             'login_require_confirmed' => !empty($post['login_require_confirmed']),
+            'privacy_mode'            => ($post['privacy_mode'] ?? '') === 'convenient' ? 'convenient' : 'private',
         ];
     }
 

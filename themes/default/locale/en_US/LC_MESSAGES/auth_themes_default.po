@@ -189,10 +189,10 @@ msgstr ""
 msgid "Back to sign-up"
 msgstr ""
 
-msgid "We sent a confirmation email to %s."
+msgid "We sent an email to %s."
 msgstr ""
 
-msgid "Open the link in the email to finish signing up."
+msgid "Open it and follow the instructions to continue."
 msgstr ""
 
 msgid "First name"
@@ -244,4 +244,7 @@ msgid "Phone"
 msgstr ""
 
 msgid "Send the code again"
+msgstr ""
+
+msgid "If this number is registered, we sent a code to it."
 msgstr ""

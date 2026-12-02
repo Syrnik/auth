@@ -42,6 +42,10 @@ class authPhoneMethodThrottleTest extends TestCase
             'throttle_store'          => null,
             'captcha_mode'            => 'off',
             'captcha_after_n'         => 3,
+            // The send path runs against a number nobody has and expects the
+            // plain refusal: in privacy mode it would get a decoy step
+            // instead (AUTH-61, covered by authPhoneMethodDecoyTest).
+            'privacy_mode'            => 'convenient',
         ]);
     }
 

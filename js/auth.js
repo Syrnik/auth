@@ -216,6 +216,36 @@
         return el;
     }
 
+    /**
+     * The submit button last clicked in each form: what event.submitter
+     * says, for browsers without it (Safari before 15.4, AUTH-1025). The
+     * browser's implicit submission on Enter clicks the form's default
+     * button, so that lands here too.
+     */
+    var lastClicked = typeof WeakMap === 'function' ? new WeakMap() : null;
+
+    document.addEventListener('click', function (event) {
+        if (!lastClicked) {
+            return;
+        }
+        var target = event.target;
+        var button = target && target.closest ? target.closest('button, input') : null;
+        if (button && button.form && (button.type === 'submit' || button.type === 'image')) {
+            lastClicked.set(button.form, button);
+        }
+    }, true);
+
+    function pressedButton(form, event) {
+        var button = event.submitter;
+        if (!button && lastClicked) {
+            button = lastClicked.get(form);
+        }
+        if (lastClicked) {
+            lastClicked['delete'](form);
+        }
+        return button && button.form === form ? button : null;
+    }
+
     document.addEventListener('submit', function (event) {
         var form = event.target;
         if (!form.dataset || !form.dataset.auth) {
@@ -224,12 +254,13 @@
         // A listener on the form itself (a captcha widget fetching its
         // token) has held this submit back and will submit again once
         // ready — sending this one too would POST twice, the first time
-        // without a token (AUTH-854).
+        // without a token (AUTH-854). The clicked button is kept for that
+        // second submit.
         if (event.defaultPrevented) {
             return;
         }
         event.preventDefault();
-        submitAuthForm(form, event.submitter);
+        submitAuthForm(form, pressedButton(form, event));
     });
 
     document.addEventListener('change', function (event) {

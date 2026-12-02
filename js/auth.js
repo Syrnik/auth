@@ -99,40 +99,40 @@
         .catch(function (err) {
             errorEl.textContent = 'Ошибка соединения. Попробуйте ещё раз.';
             errorEl.style.display = '';
+            // The request may have reached the server and spent the token
+            // before failing.
+            resetCaptcha(form);
         });
     }
 
     /**
-     * reCAPTCHA tokens are single-use: after any failed submit the widget
-     * still shows solved but its token is already spent, so a retry without
-     * resetting fails server-side with invalid-input-response.
-     *
-     * reset() with no argument resets widget 0 — the first form's on a login
-     * page with several methods, not necessarily this one's. The widget id
-     * comes from the response textarea reCAPTCHA renders into it:
-     * "g-recaptcha-response" for widget 0, "g-recaptcha-response-N" after.
-     *
-     * The invisible and v3 widgets keep their token in a hidden input of
-     * their own and fetch a new one only while it is empty — so emptying it
-     * is their reset.
+     * Captcha tokens are typically single-use: once a submit has carried one
+     * to the server it is spent, whatever the outcome, and a retry with the
+     * same token fails verification (AUTH-854). auth.js knows nothing of any
+     * particular captcha — it fires auth:captcha-reset on the form, and the
+     * widget's own script makes sure the next submit carries a fresh token
+     * (the contract is described in authCaptcha's docblock).
      */
     function resetCaptcha(form) {
-        var response = form.querySelector('textarea[name="g-recaptcha-response"]');
-        if (window.grecaptcha && response) {
-            var id = /-(\d+)$/.exec(response.id);
-            window.grecaptcha.reset(id ? parseInt(id[1], 10) : 0);
+        var event;
+        if (typeof window.CustomEvent === 'function') {
+            event = new CustomEvent('auth:captcha-reset');
+        } else {
+            event = document.createEvent('CustomEvent');
+            event.initCustomEvent('auth:captcha-reset', false, false, null);
         }
-        var tokens = form.querySelectorAll('input[name="g-recaptcha-response"]');
-        for (var i = 0; i < tokens.length; i++) {
-            tokens[i].value = '';
-        }
+        form.dispatchEvent(event);
     }
 
     /**
-     * The login form's error response only ever comes with a captcha_widget
-     * when one just became necessary mid-session (AUTH-49's captcha_mode
-     * escalation) — the widget wasn't in the page when it was first rendered,
-     * so there is nothing to reset(), only to inject.
+     * The login form's error response comes with a captcha_widget on every
+     * failure while a captcha is required (authLoginController::renderError())
+     * — but it only needs injecting the first time, when it just became
+     * necessary mid-session (AUTH-49's captcha_mode escalation) and the page
+     * was rendered without one. A widget already in the container has just
+     * been reset; injecting it again would run its script a second time and
+     * leave two sets of handlers on the form, each sending its own POST
+     * (AUTH-854).
      *
      * `.innerHTML =` alone would parse but never execute the widget's own
      * <script> tags (every captcha plugin's markup relies on one running,
@@ -142,7 +142,7 @@
      */
     function injectCaptcha(form, html) {
         var container = form.querySelector('[data-auth-captcha]');
-        if (!container) {
+        if (!container || container.firstElementChild) {
             return;
         }
         container.innerHTML = html;
@@ -169,6 +169,13 @@
     document.addEventListener('submit', function (event) {
         var form = event.target;
         if (!form.dataset || !form.dataset.auth) {
+            return;
+        }
+        // A listener on the form itself (a captcha widget fetching its
+        // token) has held this submit back and will submit again once
+        // ready — sending this one too would POST twice, the first time
+        // without a token (AUTH-854).
+        if (event.defaultPrevented) {
             return;
         }
         event.preventDefault();

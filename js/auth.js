@@ -24,6 +24,9 @@
             formData.append(submitter.name, submitter.value);
         }
         var errorEl  = form.querySelector('.auth-error') || createErrorEl(form);
+        // The method this submit is for: the visitor may switch to another
+        // before the answer comes back (AUTH-65).
+        var methodId = formData.get('auth_method');
 
         fetch(form.action || window.location.href, {
             method: 'POST',
@@ -84,7 +87,7 @@
                 resetCaptcha(form);
                 var stepHtml = data.html || '';
                 if (stepHtml) {
-                    var wrapper = form.querySelector('[data-auth-step]') || form;
+                    var wrapper = stepArea(form, methodId);
                     wrapper.innerHTML = stepHtml;
                     // autofocus in injected markup is ignored by the browser.
                     var focusEl = wrapper.querySelector('[autofocus]');
@@ -158,6 +161,53 @@
         }
     }
 
+    /**
+     * Where a step's markup goes: the step area of the method that raised
+     * it — with several methods in one form (AUTH-65, themes/default/
+     * login.html) that is its fieldset's, never the first method's.
+     * Compared by attribute rather than a selector: instance ids carry ':'.
+     */
+    function stepArea(form, methodId) {
+        var fieldsets = form.querySelectorAll('fieldset[data-auth-method]');
+        var scope = form;
+        for (var i = 0; i < fieldsets.length; i++) {
+            if (fieldsets[i].getAttribute('data-auth-method') === methodId) {
+                scope = fieldsets[i];
+                break;
+            }
+        }
+        return scope.querySelector('[data-auth-step]') || form;
+    }
+
+    /**
+     * The login form's method switcher (AUTH-65): only the chosen method's
+     * fieldset is enabled — a disabled one neither posts nor validates its
+     * fields — and shown. The error of the method just left goes with it.
+     */
+    function selectMethod(form, methodId) {
+        var fieldsets = form.querySelectorAll('fieldset[data-auth-method]');
+        var chosen = null;
+        for (var i = 0; i < fieldsets.length; i++) {
+            var on = fieldsets[i].getAttribute('data-auth-method') === methodId;
+            fieldsets[i].disabled = !on;
+            fieldsets[i].hidden = !on;
+            if (on) {
+                chosen = fieldsets[i];
+            }
+        }
+        var errorEl = form.querySelector('.auth-error');
+        if (errorEl) {
+            errorEl.textContent = '';
+            errorEl.style.display = 'none';
+        }
+        if (chosen) {
+            var field = chosen.querySelector('input:not([type="hidden"]):not([readonly]), select, textarea');
+            if (field) {
+                field.focus();
+            }
+        }
+    }
+
     function createErrorEl(form) {
         var el = document.createElement('div');
         el.className = 'auth-error';
@@ -180,5 +230,17 @@
         }
         event.preventDefault();
         submitAuthForm(form, event.submitter);
+    });
+
+    document.addEventListener('change', function (event) {
+        var radio = event.target;
+        if (radio.type !== 'radio' || radio.name !== 'auth_method') {
+            return;
+        }
+        var form = radio.form;
+        if (!form || !form.dataset || !form.dataset.auth) {
+            return;
+        }
+        selectMethod(form, radio.value);
     });
 }());

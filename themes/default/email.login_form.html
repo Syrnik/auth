@@ -1,6 +1,6 @@
 <div class="auth-field">
     <label>{_wp('E-mail')|escape}</label>
-    <input type="email" name="email" autocomplete="email" autofocus>
+    <input type="email" name="email" autocomplete="email"{if empty($no_autofocus)} autofocus{/if}>
 </div>
 <div class="auth-field">
     <label>{_wp('Password')|escape}</label>

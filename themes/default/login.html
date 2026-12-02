@@ -21,27 +21,71 @@
     {/if}
 
     {* Form-based methods — each has its own partial in the theme *}
+    {$shown_methods = []}
     {foreach $form_methods as $m}
-        {if $m.partial}
-            <form method="post" data-auth="login" class="auth-form">
-                <input type="hidden" name="_csrf" value="{$csrf_token|escape}">
-                <input type="hidden" name="auth_method" value="{$m.id|escape}">
-                {if $goal_url}<input type="hidden" name="goal_url" value="{$goal_url|escape}">{/if}
-                {* The step area: js/auth.js swaps a method's next step (OTP code)
-                   in here, leaving _csrf, auth_method and the captcha alone.
-                   step_vars belong to the one method that raised the step. *}
+        {if $m.partial}{$shown_methods[] = $m}{/if}
+    {/foreach}
+
+    {if $shown_methods}
+        {* One form for all methods, so the captcha and the button are there
+           once (AUTH-65). With several methods, each partial sits in its own
+           fieldset and the switcher picks one: a disabled fieldset neither
+           posts nor validates its fields, so methods may share field names
+           (password, rememberme). js/auth.js does the switching; without JS
+           the switcher still says which method the POST means, and the page
+           comes back open on it. *}
+        {$several = count($shown_methods) > 1}
+        <form method="post" data-auth="login" class="auth-form">
+            {if $several}
+                {* Enter submits through the form's first submit button: one
+                   that is always enabled and means "sign in", never a
+                   method's own button nor one in a disabled fieldset. *}
+                <button type="submit" class="auth-default-submit" tabindex="-1" aria-hidden="true"></button>
+            {/if}
+            <input type="hidden" name="_csrf" value="{$csrf_token|escape}">
+            {if $goal_url}<input type="hidden" name="goal_url" value="{$goal_url|escape}">{/if}
+            {if $several}
+                <div class="auth-method-switch" role="radiogroup">
+                    {foreach $shown_methods as $m}
+                        <label class="auth-method-option">
+                            {* autocomplete=off: a back-navigation must not
+                               restore another choice than the fieldset the
+                               page was rendered with *}
+                            <input type="radio" name="auth_method" value="{$m.id|escape}" autocomplete="off"{if $m.id == $active_method} checked{/if}>
+                            {if $m.base_id == 'email'}{_wp('E-mail')|escape}
+                            {elseif $m.base_id == 'login'}{_wp('Login')|escape}
+                            {elseif $m.base_id == 'phone'}{_wp('Phone')|escape}
+                            {else}{$m.name|escape}{/if}
+                        </label>
+                    {/foreach}
+                </div>
+            {else}
+                <input type="hidden" name="auth_method" value="{$shown_methods[0].id|escape}">
+            {/if}
+            {foreach $shown_methods as $m}
+                {$active = $m.id == $active_method}
+                {if $several}
+                    <fieldset class="auth-method" data-auth-method="{$m.id|escape}"{if !$active} disabled hidden{/if}>
+                {/if}
+                {* The step area: js/auth.js swaps a method's next step (OTP
+                   code) in here, leaving the switcher, _csrf and the captcha
+                   alone. step_vars belong to the one method that raised the
+                   step. *}
                 <div data-auth-step>
                     {if $m.id == $step_method}
-                        {include file=$m.partial}
+                        {include file=$m.partial no_autofocus=!$active}
                     {else}
-                        {include file=$m.partial step_vars=[]}
+                        {include file=$m.partial step_vars=[] no_autofocus=!$active}
                     {/if}
                 </div>
-                <div data-auth-captcha>{$captcha_widget}</div>
-                <button type="submit" class="auth-submit">{_wp('Sign in')|escape}</button>
-            </form>
-        {/if}
-    {/foreach}
+                {if $several}
+                    </fieldset>
+                {/if}
+            {/foreach}
+            <div data-auth-captcha>{$captcha_widget}</div>
+            <button type="submit" class="auth-submit">{_wp('Sign in')|escape}</button>
+        </form>
+    {/if}
 
     <div class="auth-links">
         {if $has_recovery}

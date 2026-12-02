@@ -45,7 +45,30 @@
     background: #f5f5f5;
 }
 
-/* phone.login_form.html: the form's default button for Enter, never seen */
+/* login.html with several form methods: the switcher and each method's fieldset */
+.auth-method-switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 12px;
+}
+
+.auth-method-option {
+    cursor: pointer;
+}
+
+.auth-method {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.auth-method[hidden] {
+    display: none;
+}
+
+/* login.html and phone.login_form.html: the form's default button for Enter, never seen */
 .auth-default-submit {
     position: absolute;
     left: -9999px;

@@ -263,7 +263,12 @@ class authHelper
      */
     /**
      * Form-based methods with their theme partial path.
-     * Returns [['id' => ..., 'partial' => absolute_path_or_null], ...]
+     * Returns [['id' => ..., 'base_id' => ..., 'name' => ...,
+     *           'partial' => absolute_path_or_null], ...]
+     *
+     * base_id is the plugin's id without the instance — what the theme keys
+     * a visitor-facing label on in login.html's method switcher; name, the
+     * method's own (admin-facing) name, is the switcher's fallback.
      */
     public static function getFormMethods(): array
     {
@@ -279,6 +284,8 @@ class authHelper
             $partial = $theme_path . '/' . $base_id . '.login_form.html';
             $result[] = [
                 'id'      => $id,
+                'base_id' => $base_id,
+                'name'    => self::methodName($method),
                 'partial' => file_exists($partial) ? $partial : null,
             ];
         }
@@ -428,8 +435,10 @@ class authHelper
         array $step_vars = [],
         ?bool $captcha_required = null,
         string $resend_url = '',
-        string $step_method = ''
+        string $step_method = '',
+        string $active_method = ''
     ): array {
+        $form_methods = self::getFormMethods();
         return [
             'goal_url'         => $goal_url,
             'error'            => $error,
@@ -438,7 +447,9 @@ class authHelper
             // them only to that partial, so with email and phone both enabled
             // the OTP step never leaks into the email form (AUTH-855).
             'step_method'      => $step_method,
-            'form_methods'     => self::getFormMethods(),
+            'form_methods'     => $form_methods,
+            // The method login.html shows open in its switcher (AUTH-65).
+            'active_method'    => self::resolveActiveMethod($form_methods, $active_method),
             'oauth_providers'  => self::getOAuthProviders(),
             'csrf_token'       => self::getCsrfToken(),
             'has_recovery'     => self::hasRecovery(),
@@ -451,6 +462,29 @@ class authHelper
             // login.html shows the resend link next to $error only then.
             'resend_url'       => $resend_url,
         ];
+    }
+
+    /**
+     * The form method login.html opens with: the one asked for — the method a
+     * failed POST or a step came from, so a re-rendered page does not jump
+     * back to the first method — when it is a renderable form method,
+     * otherwise the first that is (AUTH-65).
+     */
+    private static function resolveActiveMethod(array $form_methods, string $wanted): string
+    {
+        $first = '';
+        foreach ($form_methods as $m) {
+            if (!$m['partial']) {
+                continue;
+            }
+            if ($m['id'] === $wanted) {
+                return $wanted;
+            }
+            if ($first === '') {
+                $first = $m['id'];
+            }
+        }
+        return $first;
     }
 
     /**

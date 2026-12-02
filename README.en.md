@@ -290,7 +290,7 @@ Key theme files:
 | `head.html` | CSS and JS injected into the site `<head>` |
 | `header.html` | App navigation in the site header (empty for auth) |
 | `footer.html` | App content in the site footer (empty for auth) |
-| `login.html` | Login form (includes `<method>.login_form.html` for the active method) |
+| `login.html` | Login form: one `<form>` for all form-based methods, with the captcha and the button in it once. Each method has its own `<method>.login_form.html`; with several methods each partial sits in a `<fieldset data-auth-method>` behind a switcher (radio `auth_method`), `$active_method` open. A partial sets `autofocus` only when `$no_autofocus` is empty |
 | `register.html` | Registration form |
 | `register.confirm.html` | Email confirmation pending page |
 | `recovery.html` | Password recovery, all steps in one file (`$step`): `request` — enter email/phone, `code` — code + new password (a code-based provider), `password` — new password from a link (a link-based provider), `sent` — the generic "sent" screen |

@@ -47,8 +47,16 @@ class authLoginController extends waViewController
             wa()->getStorage()->set('auth_goal_url', $goal_url);
         }
 
+        // A page re-rendered after a POST opens on the method that POST used
+        // (the step's own, or the one that just failed), not on the first
+        // (AUTH-65). loginViewData() falls back to the first for anything
+        // that is not a form method.
+        $active_method = $step_method !== ''
+            ? $step_method
+            : (waRequest::method() === 'post' ? waRequest::post('auth_method', '', 'string') : '');
+
         $this->setLayout(new authFrontendLayout());
-        $this->executeAction(new authLoginFormAction($goal_url, $error, $step_vars, $captcha_required, $resend_url, $step_method));
+        $this->executeAction(new authLoginFormAction($goal_url, $error, $step_vars, $captcha_required, $resend_url, $step_method, $active_method));
     }
 
     // -------------------------------------------------------------------------
@@ -311,6 +319,7 @@ class authLoginFormAction extends waViewAction
     private ?bool  $captcha_required;
     private string $resend_url;
     private string $step_method;
+    private string $active_method;
 
     public function __construct(
         string $goal_url = '',
@@ -318,7 +327,8 @@ class authLoginFormAction extends waViewAction
         array $step_vars = [],
         ?bool $captcha_required = null,
         string $resend_url = '',
-        string $step_method = ''
+        string $step_method = '',
+        string $active_method = ''
     ) {
         parent::__construct();
         $this->goal_url         = $goal_url;
@@ -327,6 +337,7 @@ class authLoginFormAction extends waViewAction
         $this->captcha_required = $captcha_required;
         $this->resend_url       = $resend_url;
         $this->step_method      = $step_method;
+        $this->active_method    = $active_method;
     }
 
     public function execute(): void
@@ -337,7 +348,8 @@ class authLoginFormAction extends waViewAction
             $this->step_vars,
             $this->captcha_required,
             $this->resend_url,
-            $this->step_method
+            $this->step_method,
+            $this->active_method
         ));
 
         $this->setThemeTemplate('login.html');

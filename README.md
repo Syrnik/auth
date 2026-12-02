@@ -364,7 +364,7 @@ class authMypluginPlugin extends authPlugin implements authGuard
 | `head.html` | CSS и JS в `<head>` сайта |
 | `header.html` | Навигация приложения в хедере сайта (у auth пустая) |
 | `footer.html` | Контент приложения в футере сайта (у auth пустой) |
-| `login.html` | Форма входа (подключает `<method>.login_form.html` для активного метода) |
+| `login.html` | Форма входа: одна `<form>` на все form-based методы, капча и кнопка в ней один раз. Каждый метод — свой `<method>.login_form.html`; при нескольких методах каждый партиал стоит в `<fieldset data-auth-method>` за переключателем (radio `auth_method`), открыт `$active_method`. Партиал ставит `autofocus` только при пустом `$no_autofocus` |
 | `register.html` | Форма регистрации |
 | `register.confirm.html` | Страница ожидания подтверждения email |
 | `recovery.html` | Восстановление пароля, все шаги одним файлом (`$step`): `request` — ввод email/телефона, `code` — код + новый пароль (провайдер с кодом), `password` — новый пароль по ссылке (провайдер без кода), `sent` — общий экран «отправлено» |

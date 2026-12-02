@@ -204,6 +204,20 @@ class authFrontendRecoveryAction extends waViewAction
             return;
         }
 
+        // Recovery ends in a session like any sign-in, so the login guards
+        // get their say first — before the password changes, so a refused
+        // account keeps the one it had (AUTH-86, docs/adr/009-guard-value-
+        // check.md). Only here, after the proof: the request itself answers
+        // the same for everyone (docs/adr/008-account-enumeration.md), and
+        // whoever got this far owns the address or number anyway.
+        try {
+            authGuards::checkLogin($contact_id);
+        } catch (authGuardException $e) {
+            (new authPasswordRecoveryModel())->deleteByContact($contact_id);
+            $this->renderRequestForm($e->getMessage());
+            return;
+        }
+
         $contact['password'] = $password;
         $contact->save();
 

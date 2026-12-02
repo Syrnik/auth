@@ -102,6 +102,20 @@ class myPluginAuthGuard implements authGuard {
 
 Multiple guard plugins may be active at once. They are called as a chain, in the exact order listed in `guard_plugins`; at each point (login/signup) only plugins with the matching `guard_login` / `guard_signup` flag participate. The first `authGuardException` thrown stops the chain and the whole request — remaining guards are not called, and the exception message is shown to the user. A guard cannot allow access, only pass (by not throwing) or block: the action proceeds only if every guard stays silent.
 
+`checkLogin()` judges the account as a whole and runs wherever a session begins: form sign-in, OAuth, a completed password recovery (before the password changes), a followed signup confirmation link, a signup without confirmation (before the automatic sign-in).
+
+A guard that has something to say about a value on its own may also implement the optional `authGuardValue` (AUTH-86, `docs/adr/009-guard-value-check.md`):
+
+```php
+class myPluginAuthGuard implements authGuard, authGuardValue {
+    public function checkValue(string $field_id, string $value): void {
+        // 'email', 'phone', ... — throw authGuardException if signing in with this value would be refused
+    }
+}
+```
+
+The profile asks it before a value becomes the login: switching the login email/phone to a refused value is turned down before any confirmation is sent, and a refused value does not count as a way in left when another is removed. The answer must not depend on whether an account with that value exists. A guard without this interface behaves as before.
+
 ### `authChallenge` — Second factor
 
 ```php

@@ -58,6 +58,17 @@ class authFrontendConfirmAction extends waViewAction
         // stale row would.
         authContactStatus::confirmEmail($contact->getId(), (string)($row['email'] ?? ''));
 
+        // The address is proven either way; the session is a sign-in like
+        // any other and the login guards decide it (AUTH-86, docs/adr/009-
+        // guard-value-check.md). The signup guard ran on the form, but the
+        // rules may have changed since the link was mailed.
+        try {
+            authGuards::checkLogin((int)$contact->getId());
+        } catch (authGuardException $e) {
+            $this->showError($e->getMessage());
+            return;
+        }
+
         wa()->getAuth()->auth(['id' => $contact->getId()]);
         wa()->event('login', $contact);
 

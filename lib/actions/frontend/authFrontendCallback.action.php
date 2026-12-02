@@ -74,9 +74,7 @@ class authFrontendCallbackAction extends waViewAction
 
         // Login guards
         try {
-            foreach (authPluginManager::getGuardsEnabled('login') as $guard) {
-                $guard->checkLogin($result->contact_id);
-            }
+            authGuards::checkLogin($result->contact_id);
         } catch (authGuardException $e) {
             $this->renderError($e->getMessage());
             return;

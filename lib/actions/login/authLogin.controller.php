@@ -197,9 +197,7 @@ class authLoginController extends waViewController
 
         // Login guards
         try {
-            foreach (authPluginManager::getGuardsEnabled('login') as $guard) {
-                $guard->checkLogin($contact_id);
-            }
+            authGuards::checkLogin($contact_id);
         } catch (authGuardException $e) {
             $this->renderError($e->getMessage());
             return;

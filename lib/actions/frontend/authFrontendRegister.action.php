@@ -161,7 +161,17 @@ class authFrontendRegisterAction extends waViewAction
             return;
         }
 
-        // Auto-login
+        // Auto-login — a sign-in like any other, so the login guards decide it
+        // (AUTH-86, docs/adr/009-guard-value-check.md): a guard that only
+        // watches logins was never asked by the signup check above. The
+        // account exists by now; it simply is not signed in.
+        try {
+            authGuards::checkLogin((int)$contact->getId());
+        } catch (authGuardException $e) {
+            $this->showForm(['guard' => $e->getMessage()], ['email' => $post['email'] ?? '']);
+            return;
+        }
+
         wa()->getAuth()->auth(['id' => $contact->getId()]);
         wa()->event('login', $contact);
         $redirect = authHelper::localRedirectUrl(authConfig::get('redirect_after_register'), authHelper::getMyUrl());

@@ -142,6 +142,17 @@ abstract class authProfileSectionLogin extends authProfileSectionMultiField impl
             return null;
         }
 
+        // A login guard that refuses this value would lock the visitor out
+        // the moment they sign out — every way in, since guards judge the
+        // account (AUTH-86, docs/adr/009-guard-value-check.md). Refused up
+        // front, before any proof is sent: the answer tells a rule matched,
+        // not that an account exists.
+        try {
+            authGuards::checkValue($field_id, $value);
+        } catch (authGuardException $e) {
+            return $this->refuse($field_id, $e->getMessage());
+        }
+
         // Privacy mode (AUTH-61, docs/adr/008-account-enumeration.md): no
         // refusal up front — it would tell anyone signed in whose email or
         // phone is someone's login, and by its timing too, since it comes
@@ -214,9 +225,16 @@ abstract class authProfileSectionLogin extends authProfileSectionMultiField impl
             return true;
         }
 
-        // Time has passed since the change was asked for: the value may have
-        // been claimed in the meantime, and it is this check, not the token,
-        // that keeps two accounts off one login.
+        // Time has passed since the change was asked for: the guard rules may
+        // have changed (AUTH-86), and the value may have been claimed in the
+        // meantime — it is this check, not the token, that keeps two accounts
+        // off one login.
+        try {
+            authGuards::checkValue($this->getConfirmableField(), $value);
+        } catch (authGuardException $e) {
+            $this->addError('', $e->getMessage());
+            return false;
+        }
         if ($this->isTaken($value)) {
             $this->addError('', _w('This value is already used by another account.'));
             return false;
@@ -282,7 +300,9 @@ abstract class authProfileSectionLogin extends authProfileSectionMultiField impl
     /**
      * Ways this contact could still sign in if this value went: linked OAuth
      * accounts, and any OTHER field the domain also accepts as a login and that
-     * the contact has filled in.
+     * the contact has filled in — with a value no login guard refuses
+     * (AUTH-86, docs/adr/009-guard-value-check.md): a way in a guard shuts is
+     * no way in.
      *
      * A password is deliberately not counted on its own. Password methods
      * authenticate by this very field (authEmailMethod::USES_PASSWORD), so
@@ -307,7 +327,8 @@ abstract class authProfileSectionLogin extends authProfileSectionMultiField impl
             if ($field_id === $this->getConfirmableField()) {
                 continue;
             }
-            if ($this->contact->get($field_id)) {
+            $value = (string)$this->contact->get($field_id, 'default');
+            if ($value !== '' && authGuards::allowsValue($field_id, $value)) {
                 $factors++;
             }
         }
